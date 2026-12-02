@@ -15,25 +15,25 @@
             android:id="@+id/rb_blank"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Blank" />
+            android:text="@string/background_blank" />
 
         <RadioButton
             android:id="@+id/rb_dots"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Dots" />
+            android:text="@string/background_dots" />
 
         <RadioButton
             android:id="@+id/rb_lines"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Lines (Ruled)" />
+            android:text="@string/background_lines" />
 
         <RadioButton
             android:id="@+id/rb_grid"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Grid" />
+            android:text="@string/background_grid" />
     </RadioGroup>
 
     <!-- Spacing Slider -->
@@ -50,7 +50,7 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textColor="#000000"
-            android:text="Spacing: 5 mm" />
+            android:text="@string/background_spacing" />
 
         <SeekBar
             android:id="@+id/seekbar_spacing"
@@ -74,7 +74,7 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textColor="#000000"
-            android:text="Size: 1 mm" />
+            android:text="@string/background_radius" />
 
         <SeekBar
             android:id="@+id/seekbar_size"
@@ -97,7 +97,7 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textColor="#000000"
-            android:text="Color" />
+            android:text="@string/background_color" />
 
         <HorizontalScrollView
             android:layout_width="match_parent"
@@ -127,7 +127,7 @@
             android:layout_height="wrap_content"
             android:textStyle="bold"
             android:textColor="#000000"
-            android:text="Center Pattern" />
+            android:text="@string/background_center_pattern" />
 
         <!-- Top Padding -->
         <LinearLayout
@@ -142,7 +142,7 @@
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
                 android:textColor="#000000"
-                android:text="Top Padding: 0 mm" />
+                android:text="@string/background_padding_top" />
 
             <SeekBar
                 android:id="@+id/seekbar_padding_top"
@@ -164,7 +164,7 @@
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
                 android:textColor="#000000"
-                android:text="Bottom Padding: 0 mm" />
+                android:text="@string/background_padding_bottom" />
 
             <SeekBar
                 android:id="@+id/seekbar_padding_bottom"
@@ -186,7 +186,7 @@
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
                 android:textColor="#000000"
-                android:text="Left Padding: 0 mm" />
+                android:text="@string/background_padding_left" />
 
             <SeekBar
                 android:id="@+id/seekbar_padding_left"
@@ -208,7 +208,7 @@
                 android:layout_height="wrap_content"
                 android:textStyle="bold"
                 android:textColor="#000000"
-                android:text="Right Padding: 0 mm" />
+                android:text="@string/background_padding_right" />
 
             <SeekBar
                 android:id="@+id/seekbar_padding_right"

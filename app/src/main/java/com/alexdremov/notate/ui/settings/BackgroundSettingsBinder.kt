@@ -323,17 +323,17 @@ class BackgroundSettingsBinder(
         val checkedId = rgPatternType.checkedRadioButtonId
         if (checkedId == R.id.rb_blank) return
 
-        tvSpacingLabel.text = String.format("Spacing: %.1f mm", context.pxToMm(spacingPx))
+        tvSpacingLabel.text = context.getString(R.string.background_spacing, context.pxToMm(spacingPx))
         if (checkedId == R.id.rb_dots) {
-            tvSizeLabel.text = String.format("Radius: %.1f mm", context.pxToMm(radiusPx))
+            tvSizeLabel.text = context.getString(R.string.background_radius, context.pxToMm(radiusPx))
         } else {
-            tvSizeLabel.text = String.format("Thickness: %.1f mm", context.pxToMm(thicknessPx))
+            tvSizeLabel.text = context.getString(R.string.background_thickness, context.pxToMm(thicknessPx))
         }
 
-        tvPaddingTopLabel.text = String.format("Top Padding: %.1f mm", context.pxToMm(paddingTopPx))
-        tvPaddingBottomLabel.text = String.format("Bottom Padding: %.1f mm", context.pxToMm(paddingBottomPx))
-        tvPaddingLeftLabel.text = String.format("Left Padding: %.1f mm", context.pxToMm(paddingLeftPx))
-        tvPaddingRightLabel.text = String.format("Right Padding: %.1f mm", context.pxToMm(paddingRightPx))
+        tvPaddingTopLabel.text = context.getString(R.string.background_padding_top, context.pxToMm(paddingTopPx))
+        tvPaddingBottomLabel.text = context.getString(R.string.background_padding_bottom, context.pxToMm(paddingBottomPx))
+        tvPaddingLeftLabel.text = context.getString(R.string.background_padding_left, context.pxToMm(paddingLeftPx))
+        tvPaddingRightLabel.text = context.getString(R.string.background_padding_right, context.pxToMm(paddingRightPx))
     }
 
     private fun emitUpdate() {

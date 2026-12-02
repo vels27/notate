@@ -15,8 +15,6 @@ import com.onyx.android.sdk.api.device.epd.UpdateMode
 class CanvasContextMenu(
     private val context: Context,
     private val onPaste: () -> Unit,
-    private val onPasteImage: () -> Unit,
-    private val onInsertLink: () -> Unit,
 ) {
     private val popupWindow: PopupWindow
     private val view: View
@@ -38,15 +36,6 @@ class CanvasContextMenu(
             dismiss()
         }
 
-        view.findViewById<View>(R.id.btn_paste_image).setOnClickListener {
-            onPasteImage()
-            dismiss()
-        }
-
-        view.findViewById<View>(R.id.btn_insert_link).setOnClickListener {
-            onInsertLink()
-            dismiss()
-        }
     }
 
     fun show(

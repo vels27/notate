@@ -615,17 +615,6 @@ fun ToolbarItemWrapper(
                 contentAlignment = Alignment.Center,
             ) {
                 RenderToolbarItemIcon(item)
-
-                if (item is ToolbarItem.Pen) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .size(12.dp)
-                                .align(Alignment.BottomEnd)
-                                .offset(x = (-4).dp, y = (-4).dp)
-                                .background(Color(item.penTool.color), CircleShape),
-                    )
-                }
             }
         }
 
@@ -634,7 +623,7 @@ fun ToolbarItemWrapper(
             Box(
                 modifier =
                     Modifier
-                        .align(Alignment.TopStart)
+                        .then(Modifier.align(Alignment.TopStart))
                         .offset(x = (-8).dp, y = (-8).dp)
                         .size(32.dp) // Touch area
                         .zIndex(10f)
@@ -835,13 +824,6 @@ fun ToolbarEditPanel(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = Arrangement.SpaceEvenly,
         ) {
-            // Add Image
-            AddItemButton(
-                item = ToolbarItem.Action(ActionType.INSERT_IMAGE),
-                label = stringResource(R.string.image_action),
-                onClick = { viewModel.addToolbarItem(ToolbarItem.Action(ActionType.INSERT_IMAGE)) },
-            )
-
             // Add Page Nav
             if (isFixedPageMode) {
                 AddItemButton(

@@ -5,7 +5,6 @@ import android.net.Uri
 import android.net.wifi.WifiManager
 import android.os.PowerManager
 import androidx.documentfile.provider.DocumentFile
-import com.alexdremov.notate.export.PdfExporter
 import com.alexdremov.notate.model.InfiniteCanvasModel
 import com.alexdremov.notate.util.Logger
 import kotlinx.coroutines.*
@@ -330,15 +329,6 @@ class SyncManager(
             val remotePath = remotePathFor(config.remotePath, relPath)
             try {
                 if (provider.deleteFile(remotePath)) {
-                    if (config.syncPdf && relPath.endsWith(".notate")) {
-                        val pdfPath = relPath.substringBeforeLast(".") + ".pdf"
-                        try {
-                            provider.deleteFile(remotePathFor(config.remotePath, pdfPath))
-                        } catch (e: Exception) {
-                            if (e is CancellationException) throw e
-                            Logger.w(TAG, "Failed to delete remote PDF for $relPath", e)
-                        }
-                    }
                     SyncPreferencesManager.removePendingDeletion(context, projectId, deletion.relativePath)
                     fileStates.remove(relPath)
                 } else {
@@ -406,9 +396,6 @@ class SyncManager(
 
         if (!success) throw IOException("Failed to upload ${local.name} after retries", lastErr)
 
-        if (config.syncPdf && relPath.endsWith(".notate")) {
-            syncPdf(local, config.remotePath, provider, progressCallback)
-        }
 
         // Refresh remote state to get exact remote timestamp
         try {
@@ -534,89 +521,6 @@ class SyncManager(
         return results
     }
 
-    private suspend fun syncPdf(
-        local: LocalFile,
-        remoteDir: String,
-        provider: RemoteStorageProvider,
-        progressCallback: ((Int, String) -> Unit)? = null,
-    ) {
-        var session: CanvasSession? = null
-        try {
-            session = canvasRepository.openCanvasSession(local.path) ?: return
-            val openSession = session
-            val model =
-                InfiniteCanvasModel().apply {
-                    initializeSession(openSession.regionManager)
-                    loadFromCanvasData(openSession.metadata)
-                }
-
-            val pdfRelPath = normalizePath(local.relativePath).substringBeforeLast(".") + ".pdf"
-            val remotePdfPath = remotePathFor(remoteDir, pdfRelPath)
-            val parentRemotePath = if (remotePdfPath.contains('/')) remotePdfPath.substringBeforeLast('/') else ""
-
-            Logger.d(
-                TAG,
-                "syncPdf: local canvas '${local.path}' -> remote PDF '$remotePdfPath' (parent: '$parentRemotePath')",
-            )
-
-            if (parentRemotePath.isNotEmpty()) {
-                try {
-                    provider.createDirectory(parentRemotePath)
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    Logger.w(TAG, "Failed to ensure parent directory for PDF $parentRemotePath", e)
-                }
-            }
-
-            val pdfCallback =
-                object : PdfExporter.ProgressCallback {
-                    override fun onProgress(
-                        progress: Int,
-                        message: String,
-                    ) {
-                        progressCallback?.invoke(progress, message)
-                    }
-                }
-
-            val out = ByteArrayOutputStream()
-            PdfExporter.export(
-                context,
-                model,
-                out,
-                isVector = PreferencesManager.getSyncPdfType(context) == "VECTOR",
-                callback = pdfCallback,
-                bitmapScale = PreferencesManager.getPdfExportScale(context),
-            )
-
-            val bytes = out.toByteArray()
-            Logger.d(TAG, "PDF generated for '${local.path}': ${bytes.size} B. Starting upload to '$remotePdfPath'")
-            var uploaded = false
-            for (attempt in 1..3) {
-                try {
-                    Logger.d(TAG, "PDF upload attempt $attempt/3: '${local.path}' -> '$remotePdfPath'")
-                    if (provider.uploadFile(remotePdfPath, ByteArrayInputStream(bytes), bytes.size.toLong())) {
-                        uploaded = true
-                        Logger.d(TAG, "PDF upload succeeded on attempt $attempt: '${local.path}' -> '$remotePdfPath'")
-                        break
-                    }
-                    Logger.w(TAG, "PDF upload attempt $attempt returned false for '${local.path}' -> '$remotePdfPath'")
-                    delay(1000L * attempt)
-                } catch (e: Exception) {
-                    if (e is CancellationException) throw e
-                    Logger.w(TAG, "PDF upload attempt $attempt failed for '${local.path}' -> '$remotePdfPath'", e)
-                    delay(1000L * attempt)
-                }
-            }
-            if (!uploaded) {
-                Logger.e(TAG, "Failed to upload PDF for ${local.name} after 3 attempts")
-            }
-        } catch (e: Exception) {
-            if (e is CancellationException) throw e
-            Logger.e(TAG, "PDF sync failed for ${local.name}", e)
-        } finally {
-            session?.let { canvasRepository.releaseCanvasSession(it) }
-        }
-    }
 
     suspend fun deleteFromRemote(
         projectId: String,
@@ -638,14 +542,6 @@ class SyncManager(
 
                 try {
                     if (provider.deleteFile(remotePath)) {
-                        if (config.syncPdf && rel.endsWith(".notate")) {
-                            try {
-                                provider.deleteFile(remotePathFor(config.remotePath, rel.substringBeforeLast(".") + ".pdf"))
-                            } catch (e: Exception) {
-                                if (e is CancellationException) throw e
-                                Logger.w(TAG, "Failed to delete remote PDF for $rel", e)
-                            }
-                        }
                         val metadata = SyncPreferencesManager.getProjectSyncMetadata(context, projectId)
                         val newFiles = metadata.files.toMutableMap().apply { remove(rel) }
                         SyncPreferencesManager.saveProjectSyncMetadata(context, projectId, metadata.copy(files = newFiles))

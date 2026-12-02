@@ -17,11 +17,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.ComposeView
 import androidx.compose.ui.platform.ViewCompositionStrategy
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import com.alexdremov.notate.R
-import com.alexdremov.notate.config.CanvasConfig
 import com.alexdremov.notate.model.BackgroundStyle
-import com.alexdremov.notate.ui.export.ExportAction
 import com.alexdremov.notate.ui.pxToMm
 import com.alexdremov.notate.ui.settings.InputSettingsPanel
 import com.alexdremov.notate.ui.settings.InputSettingsState
@@ -38,9 +37,7 @@ class SettingsSidebarController(
     private val getCurrentStyle: () -> BackgroundStyle,
     private val isFixedPageMode: () -> Boolean,
     private val onStyleUpdate: (BackgroundStyle) -> Unit,
-    private val onExportRequest: (ExportAction) -> Unit,
     private val onEditToolbar: () -> Unit,
-    private val onGeneratePatterns: (com.alexdremov.notate.util.PatternGenerator.PatternType, Float) -> Unit,
 ) {
     private val wrapperView: View = LayoutInflater.from(context).inflate(R.layout.sidebar_layout_wrapper, container, false)
     private val contentFrame: FrameLayout = wrapperView.findViewById(R.id.sidebar_content)
@@ -61,7 +58,7 @@ class SettingsSidebarController(
         val mainMenuView = LayoutInflater.from(context).inflate(R.layout.sidebar_main_menu, contentFrame, false)
         contentFrame.addView(mainMenuView)
 
-        tvTitle.text = "Settings"
+        tvTitle.text = context.getString(R.string.settings_sidebar_title)
         btnBack.visibility = View.GONE
 
         mainMenuView.findViewById<View>(R.id.menu_item_background).setOnClickListener {
@@ -85,23 +82,15 @@ class SettingsSidebarController(
             docDivider?.visibility = View.GONE
         }
 
-        mainMenuView.findViewById<View>(R.id.menu_item_export).setOnClickListener {
-            showExportMenu()
-        }
-
         mainMenuView.findViewById<View>(R.id.menu_item_edit_toolbar).setOnClickListener {
             onEditToolbar()
-        }
-
-        mainMenuView.findViewById<View>(R.id.menu_item_debug).setOnClickListener {
-            showDebugMenu()
         }
     }
 
     private fun showDocumentMenu() {
         contentFrame.removeAllViews()
 
-        tvTitle.text = "Document"
+        tvTitle.text = context.getString(R.string.settings_document)
         btnBack.visibility = View.VISIBLE
 
         val composeView =
@@ -109,7 +98,7 @@ class SettingsSidebarController(
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 setContent {
                     NotateTheme {
-                        Surface(color = Color.White) {
+                        Surface(color = MaterialTheme.colorScheme.surface) {
                             Column(
                                 modifier = Modifier.padding(16.dp),
                             ) {
@@ -117,7 +106,7 @@ class SettingsSidebarController(
                                 val isCentered by viewModel.isFixedPageCenterHorizontal.collectAsState()
 
                                 androidx.compose.material3.Text(
-                                    text = "Scrolling",
+                                    text = stringResource(R.string.document_scroll),
                                     style = MaterialTheme.typography.titleSmall,
                                     modifier = Modifier.padding(bottom = 8.dp),
                                 )
@@ -128,13 +117,13 @@ class SettingsSidebarController(
                                 ) {
                                     Column(modifier = Modifier.weight(1f)) {
                                         androidx.compose.material3.Text(
-                                            text = "Force horizontal centering",
+                                            text = stringResource(R.string.document_center_horizontal),
                                             style = MaterialTheme.typography.bodyLarge,
                                         )
                                         androidx.compose.material3.Text(
-                                            text = "Restricts horizontal scrolling in fixed-page mode",
+                                            text = stringResource(R.string.document_center_horizontal_desc),
                                             style = MaterialTheme.typography.bodySmall,
-                                            color = Color.Gray,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                                         )
                                     }
                                     androidx.compose.material3.Switch(
@@ -155,7 +144,7 @@ class SettingsSidebarController(
     private fun showWritingMenu() {
         contentFrame.removeAllViews()
 
-        tvTitle.text = "Writing"
+        tvTitle.text = context.getString(R.string.settings_writing)
         btnBack.visibility = View.VISIBLE
 
         val composeView =
@@ -163,7 +152,7 @@ class SettingsSidebarController(
                 setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
                 setContent {
                     NotateTheme {
-                        Surface(color = Color.White) {
+                        Surface(color = MaterialTheme.colorScheme.surface) {
                             Column(
                                 modifier = Modifier.padding(16.dp),
                             ) {
@@ -274,216 +263,12 @@ class SettingsSidebarController(
         contentFrame.addView(composeView)
     }
 
-    private fun showExportMenu() {
-        contentFrame.removeAllViews()
-        val exportView = LayoutInflater.from(context).inflate(R.layout.sidebar_export_menu, contentFrame, false)
-        contentFrame.addView(exportView)
-
-        tvTitle.text = "Export"
-        btnBack.visibility = View.VISIBLE
-
-        val rgMode: RadioGroup = exportView.findViewById(R.id.rg_export_mode)
-        val btnExport: Button = exportView.findViewById(R.id.btn_export_action)
-        val btnShare: Button = exportView.findViewById(R.id.btn_share_action)
-        val composeSettings: ComposeView = exportView.findViewById(R.id.compose_pdf_settings)
-
-        val updateVisibility = {
-            val isBitmap = rgMode.checkedRadioButtonId == R.id.rb_bitmap
-            composeSettings.visibility = if (isBitmap) View.VISIBLE else View.GONE
-        }
-
-        rgMode.setOnCheckedChangeListener { _, _ -> updateVisibility() }
-        updateVisibility()
-
-        composeSettings.setViewCompositionStrategy(ViewCompositionStrategy.DisposeOnViewTreeLifecycleDestroyed)
-        composeSettings.setContent {
-            NotateTheme {
-                Surface(color = Color.White) {
-                    val initialScale =
-                        com.alexdremov.notate.data.PreferencesManager
-                            .getPdfExportScale(context)
-                    val (scale, setScale) = androidx.compose.runtime.remember { androidx.compose.runtime.mutableFloatStateOf(initialScale) }
-
-                    com.alexdremov.notate.ui.settings.PdfSettingsPanel(
-                        state =
-                            com.alexdremov.notate.ui.settings
-                                .PdfSettingsState(scale),
-                        onScaleChange = { setScale(it) },
-                        onScaleFinished = {
-                            com.alexdremov.notate.data.PreferencesManager
-                                .setPdfExportScale(context, scale)
-                        },
-                    )
-                }
-            }
-        }
-
-        btnExport.setOnClickListener {
-            val isVector = rgMode.checkedRadioButtonId == R.id.rb_vector
-            onExportRequest(ExportAction.Export(isVector))
-        }
-
-        btnShare.setOnClickListener {
-            val isVector = rgMode.checkedRadioButtonId == R.id.rb_vector
-            onExportRequest(ExportAction.Share(isVector))
-        }
-    }
-
-    private fun showDebugMenu() {
-        contentFrame.removeAllViews()
-        val debugView = LayoutInflater.from(context).inflate(R.layout.sidebar_debug_menu, contentFrame, false)
-        contentFrame.addView(debugView)
-
-        tvTitle.text = "Debug"
-        btnBack.visibility = View.VISIBLE
-
-        debugView.findViewById<Switch>(R.id.switch_debug_simple_renderer).apply {
-            isChecked = CanvasConfig.DEBUG_USE_SIMPLE_RENDERER
-            setOnCheckedChangeListener { _, isChecked ->
-                CanvasConfig.DEBUG_USE_SIMPLE_RENDERER = isChecked
-                com.alexdremov.notate.data.PreferencesManager
-                    .setDebugSimpleRendererEnabled(context, isChecked)
-            }
-        }
-
-        debugView.findViewById<Switch>(R.id.switch_debug_ram_usage).apply {
-            isChecked = CanvasConfig.DEBUG_SHOW_RAM_USAGE
-            setOnCheckedChangeListener { _, isChecked ->
-                CanvasConfig.DEBUG_SHOW_RAM_USAGE = isChecked
-                com.alexdremov.notate.data.PreferencesManager
-                    .setDebugRamUsageEnabled(context, isChecked)
-            }
-        }
-
-        debugView.findViewById<Switch>(R.id.switch_debug_show_tiles).apply {
-            isChecked = CanvasConfig.DEBUG_SHOW_TILES
-            setOnCheckedChangeListener { _, isChecked ->
-                CanvasConfig.DEBUG_SHOW_TILES = isChecked
-                com.alexdremov.notate.data.PreferencesManager
-                    .setDebugShowTilesEnabled(context, isChecked)
-            }
-        }
-
-        debugView.findViewById<Switch>(R.id.switch_debug_show_regions).apply {
-            isChecked = CanvasConfig.DEBUG_SHOW_REGIONS
-            setOnCheckedChangeListener { _, isChecked ->
-                CanvasConfig.DEBUG_SHOW_REGIONS = isChecked
-                com.alexdremov.notate.data.PreferencesManager
-                    .setDebugShowRegionsEnabled(context, isChecked)
-            }
-        }
-
-        debugView.findViewById<Switch>(R.id.switch_debug_bounding_box).apply {
-            isChecked = CanvasConfig.DEBUG_SHOW_BOUNDING_BOX
-            setOnCheckedChangeListener { _, isChecked ->
-                CanvasConfig.DEBUG_SHOW_BOUNDING_BOX = isChecked
-                com.alexdremov.notate.data.PreferencesManager
-                    .setDebugBoundingBoxEnabled(context, isChecked)
-            }
-        }
-
-        debugView.findViewById<Switch>(R.id.switch_debug_profiling).apply {
-            isChecked = CanvasConfig.DEBUG_ENABLE_PROFILING
-            setOnCheckedChangeListener { _, isChecked ->
-                CanvasConfig.DEBUG_ENABLE_PROFILING = isChecked
-                com.alexdremov.notate.data.PreferencesManager
-                    .setDebugProfilingEnabled(context, isChecked)
-            }
-        }
-
-        val spinnerLogLevel: Spinner = debugView.findViewById(R.id.spinner_debug_log_level)
-        val levels =
-            com.alexdremov.notate.util.Logger.Level
-                .values()
-        val adapter = ArrayAdapter(context, android.R.layout.simple_spinner_item, levels.map { it.name })
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item)
-        spinnerLogLevel.adapter = adapter
-
-        val currentLevel =
-            com.alexdremov.notate.util.Logger
-                .getMinLogLevelToShow()
-        spinnerLogLevel.setSelection(levels.indexOf(currentLevel))
-
-        spinnerLogLevel.onItemSelectedListener =
-            object : AdapterView.OnItemSelectedListener {
-                override fun onItemSelected(
-                    parent: AdapterView<*>?,
-                    view: View?,
-                    position: Int,
-                    id: Long,
-                ) {
-                    val level = levels[position]
-                    com.alexdremov.notate.util.Logger
-                        .setMinLogLevelToShow(level)
-                    com.alexdremov.notate.data.PreferencesManager
-                        .setMinLogLevel(context, level.priority)
-                }
-
-                override fun onNothingSelected(parent: AdapterView<*>?) {}
-            }
-
-        debugView.findViewById<View>(R.id.btn_debug_pattern_generator).setOnClickListener {
-            showPatternGeneratorMenu()
-        }
-    }
-
-    private fun showPatternGeneratorMenu() {
-        contentFrame.removeAllViews()
-        val patternView = LayoutInflater.from(context).inflate(R.layout.sidebar_pattern_generator, contentFrame, false)
-        contentFrame.addView(patternView)
-
-        tvTitle.text = "Pattern Generator"
-        btnBack.visibility = View.VISIBLE
-
-        val rgType: RadioGroup = patternView.findViewById(R.id.rg_pattern_type)
-        val seekArea: SeekBar = patternView.findViewById(R.id.seekbar_pattern_area)
-        val tvAreaValue: TextView = patternView.findViewById(R.id.tv_pattern_area_value)
-        val btnGenerate: Button = patternView.findViewById(R.id.btn_generate_pattern)
-
-        seekArea.setOnSeekBarChangeListener(
-            object : SeekBar.OnSeekBarChangeListener {
-                override fun onProgressChanged(
-                    seekBar: SeekBar?,
-                    progress: Int,
-                    fromUser: Boolean,
-                ) {
-                    val p = progress / 100f
-                    val label =
-                        when {
-                            p < 0.3f -> "Small / Low Complexity"
-                            p < 0.7f -> "Medium / Moderate Complexity"
-                            else -> "Large / High Complexity"
-                        }
-                    tvAreaValue.text = label
-                }
-
-                override fun onStartTrackingTouch(seekBar: SeekBar?) {}
-
-                override fun onStopTrackingTouch(seekBar: SeekBar?) {}
-            },
-        )
-
-        btnGenerate.setOnClickListener {
-            val type =
-                when (rgType.checkedRadioButtonId) {
-                    R.id.rb_pattern_fractal -> com.alexdremov.notate.util.PatternGenerator.PatternType.FRACTAL
-                    R.id.rb_pattern_squares -> com.alexdremov.notate.util.PatternGenerator.PatternType.SQUARES
-                    R.id.rb_pattern_handwriting -> com.alexdremov.notate.util.PatternGenerator.PatternType.HANDWRITING
-                    else -> com.alexdremov.notate.util.PatternGenerator.PatternType.FRACTAL
-                }
-            val intensity = seekArea.progress / 100f
-            onGeneratePatterns(type, intensity)
-            // Optional: Close sidebar? Or stay to generate more? Let's stay.
-            Toast.makeText(context, "Generating pattern...", Toast.LENGTH_SHORT).show()
-        }
-    }
-
     private fun showBackgroundSettings() {
         contentFrame.removeAllViews()
         val bgView = LayoutInflater.from(context).inflate(R.layout.dialog_background_settings, contentFrame, false)
         contentFrame.addView(bgView)
 
-        tvTitle.text = "Background"
+        tvTitle.text = context.getString(R.string.settings_background)
         btnBack.visibility = View.VISIBLE
 
         bindBackgroundSettings(bgView)

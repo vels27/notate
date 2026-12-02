@@ -130,10 +130,8 @@ class OnyxCanvasView
 
         var minimapDrawer: com.alexdremov.notate.ui.render.MinimapDrawer? = null
 
-        var onRequestInsertImage: (() -> Unit)? = null
         var onBrowseFiles: ((onResult: (name: String, uuid: String) -> Unit) -> Unit)? = null
         var onSelectFile: ((onResult: (name: String, path: String) -> Unit) -> Unit)? = null
-        var onLinkActivated: ((com.alexdremov.notate.model.LinkItem) -> Unit)? = null
 
         private var contextMenu: com.alexdremov.notate.ui.dialog.CanvasContextMenu? = null
         private lateinit var gestureDetector: android.view.GestureDetector
@@ -264,8 +262,6 @@ class OnyxCanvasView
                                             onPaste = {
                                                 viewScope.launch { canvasController.paste(worldX, worldY) }
                                             },
-                                            onPasteImage = { onRequestInsertImage?.invoke() },
-                                            onInsertLink = { showLinkDialog(worldX, worldY) },
                                         )
                                     contextMenu?.show(this@OnyxCanvasView, e.x, e.y)
                                     performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
@@ -286,7 +282,6 @@ class OnyxCanvasView
 
                                 val item = canvasController.getItemAt(worldX, worldY)
                                 if (item is com.alexdremov.notate.model.LinkItem) {
-                                    showLinkDialog(worldX, worldY, item)
                                     performHapticFeedback(android.view.HapticFeedbackConstants.LONG_PRESS)
                                 }
                             }
@@ -305,7 +300,6 @@ class OnyxCanvasView
                                 val item = canvasController.getItemAt(worldX, worldY)
 
                                 if (item is com.alexdremov.notate.model.LinkItem) {
-                                    onLinkActivated?.invoke(item)
                                     return@launch
                                 }
 
@@ -329,42 +323,6 @@ class OnyxCanvasView
                         }
                     },
                 )
-        }
-
-        private fun showLinkDialog(
-            x: Float,
-            y: Float,
-            existingItem: com.alexdremov.notate.model.LinkItem? = null,
-        ) {
-            val dialog =
-                com.alexdremov.notate.ui.dialog.InsertLinkDialog(
-                    context,
-                    existingItem = existingItem,
-                    onConfirm = { label, target, type ->
-                        viewScope.launch {
-                            if (existingItem != null) {
-                                canvasController.updateLink(existingItem, label, target, type)
-                            } else {
-                                canvasController.addLink(
-                                    label,
-                                    target,
-                                    type,
-                                    x,
-                                    y,
-                                    fontSize = 24f, // Default font size
-                                    color = Color.BLACK,
-                                )
-                            }
-                        }
-                    },
-                    onBrowse = { callback ->
-                        onBrowseFiles?.invoke(callback)
-                    },
-                    onSelectFile = { callback ->
-                        onSelectFile?.invoke(callback)
-                    },
-                )
-            dialog.show()
         }
 
         private fun showTextEditor(

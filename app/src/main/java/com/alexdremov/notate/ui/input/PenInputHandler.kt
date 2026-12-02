@@ -692,6 +692,29 @@ class PenInputHandler(
 
         currentStrokeScreenBounds.union(touchPoint.x, touchPoint.y)
 
+        // Trigger fast partial refresh for real-time pen drawing visibility
+        // This ensures the hardware-rendered stroke appears immediately during drawing
+        if (currentTool.type == ToolType.PEN && touchHelper != null) {
+            val padding = (currentTool.width * currentScale) + 10f
+            val refreshBounds = RectF(currentStrokeScreenBounds)
+            refreshBounds.inset(-padding, -padding)
+            val dirtyRect = android.graphics.Rect(
+                refreshBounds.left.toInt(),
+                refreshBounds.top.toInt(),
+                refreshBounds.right.toInt(),
+                refreshBounds.bottom.toInt(),
+            )
+            // Use DU mode for fast partial refresh without flickering
+            com.onyx.android.sdk.api.device.epd.EpdController.invalidate(
+                view,
+                dirtyRect.left,
+                dirtyRect.top,
+                dirtyRect.right,
+                dirtyRect.bottom,
+                com.onyx.android.sdk.api.device.epd.UpdateMode.DU,
+            )
+        }
+
         if (currentTool.type == ToolType.ERASER || currentTool.type == ToolType.SELECT) {
             if (currentTool.type == ToolType.SELECT) {
                 if (currentTool.selectionType == com.alexdremov.notate.model.SelectionType.LASSO) {

@@ -19,10 +19,10 @@ import kotlinx.serialization.protobuf.ProtoNumber
 enum class SortOption(
     val displayName: String,
 ) {
-    NAME_ASC("Name (A-Z)"),
-    NAME_DESC("Name (Z-A)"),
-    DATE_NEWEST("Date (Newest)"),
-    DATE_OLDEST("Date (Oldest)"),
+    NAME_ASC("По имени (А-Я)"),
+    NAME_DESC("По имени (Я-А)"),
+    DATE_NEWEST("По дате (новые)"),
+    DATE_OLDEST("По дате (старые)"),
 }
 
 @Serializable
@@ -44,39 +44,14 @@ data class FavoriteColors(
 object PreferencesManager {
     private const val PREFS_NAME = "notate_prefs"
 
-    /**
-     * The single built-in notes list. It lives in app-private storage, so the user
-     * never picks a save location and there are no separate projects.
-     */
     const val DEFAULT_PROJECT_ID = "default"
-    const val DEFAULT_PROJECT_NAME = "Notes"
+    const val DEFAULT_PROJECT_NAME = "Заметки"
 
     private const val KEY_PROJECTS = "projects_list"
     private const val KEY_TOOLBAR_ITEMS = "toolbar_items_config"
     private const val KEY_COLORS = "favorite_colors"
     private const val KEY_TAGS = "defined_tags"
     private const val KEY_SORT_OPTION = "browser_sort_option"
-    private const val KEY_SCRIBBLE_TO_ERASE = "scribble_to_erase"
-    private const val KEY_SHAPE_PERFECTION_ENABLED = "shape_perfection_enabled"
-    private const val KEY_SHAPE_PERFECTION_DELAY = "shape_perfection_delay"
-    private const val KEY_ANGLE_SNAPPING = "angle_snapping_enabled"
-    private const val KEY_AXIS_LOCKING = "axis_locking_enabled"
-    private const val KEY_COLLAPSIBLE_TOOLBAR = "collapsible_toolbar_enabled"
-    private const val KEY_TOOLBAR_COLLAPSE_TIMEOUT = "toolbar_collapse_timeout"
-    private const val KEY_MIN_LOG_LEVEL = "min_log_level_to_show"
-    private const val KEY_PDF_EXPORT_SCALE = "pdf_export_scale"
-    private const val KEY_SYNC_PDF_TYPE = "sync_pdf_type"
-    private const val KEY_FIXED_PAGE_CENTER_HORIZONTAL = "fixed_page_center_horizontal"
-
-    // Debug Preferences
-    private const val KEY_DEBUG_USE_SIMPLE_RENDERER = "debug_use_simple_renderer"
-    private const val KEY_DEBUG_SHOW_RAM_USAGE = "debug_show_ram_usage"
-    private const val KEY_DEBUG_SHOW_TILES = "debug_show_tiles"
-    private const val KEY_DEBUG_SHOW_BOUNDING_BOX = "debug_show_bounding_box"
-    private const val KEY_DEBUG_SHOW_REGIONS = "debug_show_regions"
-    private const val KEY_DEBUG_ENABLE_PROFILING = "debug_enable_profiling"
-
-    private const val KEY_FLOAT_WINDOW_RECT = "float_window_rect"
 
     private val protoBuf = ProtoBuf
 
@@ -98,168 +73,7 @@ object PreferencesManager {
         getPrefs(context).edit().putString(KEY_SORT_OPTION, option.name).apply()
     }
 
-    fun getPdfExportScale(context: Context): Float = getPrefs(context).getFloat(KEY_PDF_EXPORT_SCALE, 2.0f)
-
-    fun setPdfExportScale(
-        context: Context,
-        scale: Float,
-    ) {
-        getPrefs(context).edit().putFloat(KEY_PDF_EXPORT_SCALE, scale).apply()
-    }
-
-    fun getSyncPdfType(context: Context): String = getPrefs(context).getString(KEY_SYNC_PDF_TYPE, "VECTOR") ?: "VECTOR"
-
-    fun setSyncPdfType(
-        context: Context,
-        type: String,
-    ) {
-        getPrefs(context).edit().putString(KEY_SYNC_PDF_TYPE, type).apply()
-    }
-
-    fun isFixedPageCenterHorizontalEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_FIXED_PAGE_CENTER_HORIZONTAL, true)
-
-    fun setFixedPageCenterHorizontalEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_FIXED_PAGE_CENTER_HORIZONTAL, enabled).apply()
-    }
-
-    fun getMinLogLevel(context: Context): Int = getPrefs(context).getInt(KEY_MIN_LOG_LEVEL, 4) // Default to NONE (4)
-
-    fun setMinLogLevel(
-        context: Context,
-        level: Int,
-    ) {
-        getPrefs(context).edit().putInt(KEY_MIN_LOG_LEVEL, level).apply()
-    }
-
-    // --- Debug Preferences Accessors ---
-
-    fun isDebugSimpleRendererEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_DEBUG_USE_SIMPLE_RENDERER, false)
-
-    fun setDebugSimpleRendererEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_DEBUG_USE_SIMPLE_RENDERER, enabled).apply()
-    }
-
-    fun isDebugRamUsageEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_DEBUG_SHOW_RAM_USAGE, false)
-
-    fun setDebugRamUsageEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_DEBUG_SHOW_RAM_USAGE, enabled).apply()
-    }
-
-    fun isDebugShowTilesEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_DEBUG_SHOW_TILES, false)
-
-    fun setDebugShowTilesEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_DEBUG_SHOW_TILES, enabled).apply()
-    }
-
-    fun isDebugShowRegionsEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_DEBUG_SHOW_REGIONS, false)
-
-    fun setDebugShowRegionsEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_DEBUG_SHOW_REGIONS, enabled).apply()
-    }
-
-    fun isDebugBoundingBoxEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_DEBUG_SHOW_BOUNDING_BOX, false)
-
-    fun setDebugBoundingBoxEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_DEBUG_SHOW_BOUNDING_BOX, enabled).apply()
-    }
-
-    fun isDebugProfilingEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_DEBUG_ENABLE_PROFILING, false)
-
-    fun setDebugProfilingEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_DEBUG_ENABLE_PROFILING, enabled).apply()
-    }
-
-    fun isScribbleToEraseEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_SCRIBBLE_TO_ERASE, true)
-
-    fun setScribbleToEraseEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_SCRIBBLE_TO_ERASE, enabled).apply()
-    }
-
-    fun isCollapsibleToolbarEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_COLLAPSIBLE_TOOLBAR, false)
-
-    fun setCollapsibleToolbarEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_COLLAPSIBLE_TOOLBAR, enabled).apply()
-    }
-
-    fun getToolbarCollapseTimeout(context: Context): Long {
-        return getPrefs(context).getLong(KEY_TOOLBAR_COLLAPSE_TIMEOUT, 3000L) // Default 3000ms
-    }
-
-    fun setToolbarCollapseTimeout(
-        context: Context,
-        timeoutMs: Long,
-    ) {
-        getPrefs(context).edit().putLong(KEY_TOOLBAR_COLLAPSE_TIMEOUT, timeoutMs).apply()
-    }
-
-    fun isAngleSnappingEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_ANGLE_SNAPPING, true)
-
-    fun setAngleSnappingEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_ANGLE_SNAPPING, enabled).apply()
-    }
-
-    fun isAxisLockingEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_AXIS_LOCKING, true)
-
-    fun setAxisLockingEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_AXIS_LOCKING, enabled).apply()
-    }
-
-    fun isShapePerfectionEnabled(context: Context): Boolean = getPrefs(context).getBoolean(KEY_SHAPE_PERFECTION_ENABLED, true)
-
-    fun setShapePerfectionEnabled(
-        context: Context,
-        enabled: Boolean,
-    ) {
-        getPrefs(context).edit().putBoolean(KEY_SHAPE_PERFECTION_ENABLED, enabled).apply()
-    }
-
-    fun getShapePerfectionDelay(context: Context): Long {
-        return getPrefs(context).getLong(KEY_SHAPE_PERFECTION_DELAY, 600L) // Default 600ms
-    }
-
-    fun setShapePerfectionDelay(
-        context: Context,
-        delayMs: Long,
-    ) {
-        getPrefs(context).edit().putLong(KEY_SHAPE_PERFECTION_DELAY, delayMs).apply()
-    }
-
     fun getProjects(context: Context): List<ProjectConfig> {
-        // Single notes list mode: the app always uses exactly one built-in project
-        // that stores all notes in app-private storage (no user-selected location).
         val default = defaultProject()
         val stored = getStoredProjects(context)
         if (stored != listOf(default)) {
@@ -272,7 +86,7 @@ object PreferencesManager {
         ProjectConfig(
             id = DEFAULT_PROJECT_ID,
             name = DEFAULT_PROJECT_NAME,
-            uri = "", // empty uri -> internal local storage
+            uri = "",
         )
 
     @OptIn(kotlinx.serialization.ExperimentalSerializationApi::class)
@@ -282,10 +96,9 @@ object PreferencesManager {
             val bytes = Base64.decode(data, Base64.DEFAULT)
             protoBuf.decodeFromByteArray(ListSerializer(ProjectConfig.serializer()), bytes)
         } catch (e: Exception) {
-            // Fallback to JSON for migration
             try {
                 val projects = Json.decodeFromString<List<ProjectConfig>>(data)
-                saveProjects(context, projects) // Resave in new format
+                saveProjects(context, projects)
                 projects
             } catch (jsonError: Exception) {
                 emptyList()
@@ -332,8 +145,6 @@ object PreferencesManager {
         getPrefs(context).edit().putString(KEY_PROJECTS, string).apply()
     }
 
-    // --- Tags Persistence ---
-
     fun getTags(context: Context): List<Tag> {
         val data = getPrefs(context).getString(KEY_TAGS, null) ?: return emptyList()
         return try {
@@ -353,8 +164,6 @@ object PreferencesManager {
         getPrefs(context).edit().putString(KEY_TAGS, string).apply()
     }
 
-    // --- Toolbox Persistence ---
-
     fun saveToolbarItems(
         context: Context,
         items: List<com.alexdremov.notate.model.ToolbarItem>,
@@ -371,10 +180,9 @@ object PreferencesManager {
                 val bytes = Base64.decode(data, Base64.DEFAULT)
                 protoBuf.decodeFromByteArray(ListSerializer(ToolbarItem.serializer()), bytes)
             } catch (e: Exception) {
-                // Fallback to JSON
                 try {
                     val items = Json.decodeFromString<List<com.alexdremov.notate.model.ToolbarItem>>(data)
-                    saveToolbarItems(context, items) // Resave
+                    saveToolbarItems(context, items)
                     items
                 } catch (jsonError: Exception) {
                     defaultToolbarItems()
@@ -392,50 +200,38 @@ object PreferencesManager {
             when (tool.type) {
                 com.alexdremov.notate.model.ToolType.PEN -> {
                     items.add(
-                        com.alexdremov.notate.model.ToolbarItem
-                            .Pen(tool),
+                        com.alexdremov.notate.model.ToolbarItem.Pen(tool),
                     )
                 }
-
                 com.alexdremov.notate.model.ToolType.ERASER -> {
                     items.add(
-                        com.alexdremov.notate.model.ToolbarItem
-                            .Eraser(tool),
+                        com.alexdremov.notate.model.ToolbarItem.Eraser(tool),
                     )
                 }
-
                 com.alexdremov.notate.model.ToolType.SELECT -> {
                     items.add(
-                        com.alexdremov.notate.model.ToolbarItem
-                            .Select(tool),
+                        com.alexdremov.notate.model.ToolbarItem.Select(tool),
                     )
                 }
-
                 com.alexdremov.notate.model.ToolType.TEXT -> {
                     items.add(
-                        com.alexdremov.notate.model.ToolbarItem
-                            .Pen(tool), // Text is treated as a Pen tool in ToolbarItem for now or needs a new wrapper
+                        com.alexdremov.notate.model.ToolbarItem.Pen(tool),
                     )
                 }
             }
         }
 
         items.add(
-            com.alexdremov.notate.model.ToolbarItem
-                .Action(com.alexdremov.notate.model.ActionType.UNDO),
+            com.alexdremov.notate.model.ToolbarItem.Action(com.alexdremov.notate.model.ActionType.UNDO),
         )
         items.add(
-            com.alexdremov.notate.model.ToolbarItem
-                .Action(com.alexdremov.notate.model.ActionType.REDO),
+            com.alexdremov.notate.model.ToolbarItem.Action(com.alexdremov.notate.model.ActionType.REDO),
         )
         items.add(
-            com.alexdremov.notate.model.ToolbarItem
-                .Widget(com.alexdremov.notate.model.WidgetType.PAGE_NAVIGATION),
+            com.alexdremov.notate.model.ToolbarItem.Widget(com.alexdremov.notate.model.WidgetType.PAGE_NAVIGATION),
         )
         return items
     }
-
-    // --- Favorite Colors Persistence ---
 
     fun saveFavoriteColors(
         context: Context,
@@ -453,10 +249,9 @@ object PreferencesManager {
             val bytes = Base64.decode(data, Base64.DEFAULT)
             protoBuf.decodeFromByteArray(FavoriteColors.serializer(), bytes).colors
         } catch (e: Exception) {
-            // Fallback to JSON
             try {
                 val colors = Json.decodeFromString<List<Int>>(data)
-                saveFavoriteColors(context, colors) // Resave
+                saveFavoriteColors(context, colors)
                 colors
             } catch (jsonError: Exception) {
                 defaultColors()
@@ -467,16 +262,162 @@ object PreferencesManager {
     private fun defaultColors(): List<Int> =
         listOf(
             android.graphics.Color.BLACK,
-            android.graphics.Color.parseColor("#424242"), // Dark Gray
-            android.graphics.Color.parseColor("#1A237E"), // Navy Blue
-            android.graphics.Color.parseColor("#B71C1C"), // Dark Red
-            android.graphics.Color.parseColor("#1B5E20"), // Forest Green
-            android.graphics.Color.parseColor("#2196F3"), // Blue
-            android.graphics.Color.parseColor("#4CAF50"), // Green
-            android.graphics.Color.parseColor("#BBDEFB"), // Pastel Blue
-            android.graphics.Color.parseColor("#FFCDD2"), // Pastel Pink
-            android.graphics.Color.parseColor("#FFF9C4"), // Pastel Yellow
+            android.graphics.Color.parseColor("#424242"),
+            android.graphics.Color.parseColor("#1A237E"),
+            android.graphics.Color.parseColor("#B71C1C"),
+            android.graphics.Color.parseColor("#1B5E20"),
+            android.graphics.Color.parseColor("#2196F3"),
+            android.graphics.Color.parseColor("#4CAF50"),
+            android.graphics.Color.parseColor("#BBDEFB"),
+            android.graphics.Color.parseColor("#FFCDD2"),
+            android.graphics.Color.parseColor("#FFF9C4"),
         )
+
+
+    fun isScribbleToEraseEnabled(context: Context): Boolean = getPrefs(context).getBoolean("scribble_to_erase", true)
+
+    fun setScribbleToEraseEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("scribble_to_erase", enabled).apply()
+    }
+
+    fun isShapePerfectionEnabled(context: Context): Boolean = getPrefs(context).getBoolean("shape_perfection_enabled", true)
+
+    fun setShapePerfectionEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("shape_perfection_enabled", enabled).apply()
+    }
+
+    fun getShapePerfectionDelay(context: Context): Long {
+        return getPrefs(context).getLong("shape_perfection_delay", 600L)
+    }
+
+    fun setShapePerfectionDelay(
+        context: Context,
+        delayMs: Long,
+    ) {
+        getPrefs(context).edit().putLong("shape_perfection_delay", delayMs).apply()
+    }
+
+    fun isAngleSnappingEnabled(context: Context): Boolean = getPrefs(context).getBoolean("angle_snapping_enabled", true)
+
+    fun setAngleSnappingEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("angle_snapping_enabled", enabled).apply()
+    }
+
+    fun isAxisLockingEnabled(context: Context): Boolean = getPrefs(context).getBoolean("axis_locking_enabled", true)
+
+    fun setAxisLockingEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("axis_locking_enabled", enabled).apply()
+    }
+
+    fun isCollapsibleToolbarEnabled(context: Context): Boolean = getPrefs(context).getBoolean("collapsible_toolbar_enabled", false)
+
+    fun setCollapsibleToolbarEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("collapsible_toolbar_enabled", enabled).apply()
+    }
+
+    fun getToolbarCollapseTimeout(context: Context): Long {
+        return getPrefs(context).getLong("toolbar_collapse_timeout", 3000L)
+    }
+
+    fun setToolbarCollapseTimeout(
+        context: Context,
+        timeoutMs: Long,
+    ) {
+        getPrefs(context).edit().putLong("toolbar_collapse_timeout", timeoutMs).apply()
+    }
+
+    fun isFixedPageCenterHorizontalEnabled(context: Context): Boolean = getPrefs(context).getBoolean("fixed_page_center_horizontal", true)
+
+    fun setFixedPageCenterHorizontalEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("fixed_page_center_horizontal", enabled).apply()
+    }
+
+
+
+    // --- Debug Preferences Accessors ---
+
+    fun isDebugSimpleRendererEnabled(context: Context): Boolean = getPrefs(context).getBoolean("debug_use_simple_renderer", false)
+
+    fun setDebugSimpleRendererEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("debug_use_simple_renderer", enabled).apply()
+    }
+
+    fun isDebugRamUsageEnabled(context: Context): Boolean = getPrefs(context).getBoolean("debug_show_ram_usage", false)
+
+    fun setDebugRamUsageEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("debug_show_ram_usage", enabled).apply()
+    }
+
+    fun isDebugShowTilesEnabled(context: Context): Boolean = getPrefs(context).getBoolean("debug_show_tiles", false)
+
+    fun setDebugShowTilesEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("debug_show_tiles", enabled).apply()
+    }
+
+    fun isDebugShowRegionsEnabled(context: Context): Boolean = getPrefs(context).getBoolean("debug_show_regions", false)
+
+    fun setDebugShowRegionsEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("debug_show_regions", enabled).apply()
+    }
+
+    fun isDebugBoundingBoxEnabled(context: Context): Boolean = getPrefs(context).getBoolean("debug_show_bounding_box", false)
+
+    fun setDebugBoundingBoxEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("debug_show_bounding_box", enabled).apply()
+    }
+
+    fun isDebugProfilingEnabled(context: Context): Boolean = getPrefs(context).getBoolean("debug_enable_profiling", false)
+
+    fun setDebugProfilingEnabled(
+        context: Context,
+        enabled: Boolean,
+    ) {
+        getPrefs(context).edit().putBoolean("debug_enable_profiling", enabled).apply()
+    }
+
+
+
+    fun getMinLogLevel(context: Context): Int = getPrefs(context).getInt("min_log_level_to_show", 4)
+
+    fun setMinLogLevel(
+        context: Context,
+        level: Int,
+    ) {
+        getPrefs(context).edit().putInt("min_log_level_to_show", level).apply()
+    }
 
     fun saveFloatingWindowRect(
         context: Context,
@@ -486,11 +427,11 @@ object PreferencesManager {
         h: Int,
     ) {
         val str = "$x,$y,$w,$h"
-        getPrefs(context).edit().putString(KEY_FLOAT_WINDOW_RECT, str).apply()
+        getPrefs(context).edit().putString("float_window_rect", str).apply()
     }
 
     fun getFloatingWindowRect(context: Context): IntArray? {
-        val str = getPrefs(context).getString(KEY_FLOAT_WINDOW_RECT, null) ?: return null
+        val str = getPrefs(context).getString("float_window_rect", null) ?: return null
         return try {
             val parts = str.split(",")
             if (parts.size == 4) {
@@ -502,4 +443,5 @@ object PreferencesManager {
             null
         }
     }
+
 }

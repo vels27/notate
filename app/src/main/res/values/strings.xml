@@ -1,24 +1,69 @@
 <resources>
-    <string name="app_name">Notate</string>
-    <string name="font_size">Font Size</string>
+    <string name="app_name">Заметки</string>
+    <string name="notes_title">Заметки</string>
+    <string name="add_note">Добавить новую заметку</string>
+    <string name="delete">Удалить</string>
+    <string name="empty_notes">Заметок нет</string>
+    <string name="new_note_name">Заметка %d</string>
+    <string name="font_size">Размер шрифта</string>
     <string name="px_unit">px</string>
-    <string name="text_settings">Text Settings</string>
-    <string name="type_here_hint">Type here...</string>
-    <string name="edit_toolbar">Edit Toolbar</string>
-    <string name="collapsible">Collapsible</string>
-    <string name="tap_to_add">Tap to Add</string>
-    <string name="nav_tool">Nav</string>
-    <string name="done_action">Done</string>
-    <string name="pen_tool">Pen</string>
-    <string name="text_tool">Text</string>
-    <string name="eraser_tool">Eraser</string>
-    <string name="select_tool">Select</string>
-    <string name="undo_action">Undo</string>
-    <string name="redo_action">Redo</string>
-    <string name="image_action">Image</string>
-    <string name="select_tool_title">Select Tool</string>
-    <string name="eraser_settings">Eraser Settings</string>
-    <string name="pen_style">Pen Style</string>
-    <string name="rectangle_selection">Rectangle</string>
-    <string name="lasso_selection">Lasso</string>
+    <string name="text_settings">Настройки текста</string>
+    <string name="type_here_hint">Введите здесь...</string>
+    <string name="edit_toolbar">Редактировать панель инструментов</string>
+    <string name="collapsible">Сворачиваемая панель</string>
+    <string name="tap_to_add">Коснитесь, чтобы добавить</string>
+    <string name="nav_tool">Навигация</string>
+    <string name="done_action">Готово</string>
+    <string name="pen_tool">Ручка</string>
+    <string name="text_tool">Текст</string>
+    <string name="eraser_tool">Ластик</string>
+    <string name="select_tool">Выделение</string>
+    <string name="undo_action">Отмена</string>
+    <string name="redo_action">Повтор</string>
+    <string name="image_action">Изображение</string>
+    <string name="select_tool_title">Инструмент выделения</string>
+    <string name="eraser_settings">Настройки ластика</string>
+
+    <string name="rectangle_selection">Прямоугольник</string>
+    <string name="lasso_selection">Лассо</string>
+    <string name="pen_style">Стиль ручки</string>
+
+    <!-- Settings translations -->
+    <string name="settings_title">Настройки</string>
+    <string name="settings_background">Фон</string>
+    <string name="settings_writing">Письмание</string>
+    <string name="settings_document">Документ</string>
+    <string name="settings_edit_toolbar">Панель инструментов</string>
+
+    <string name="writing_scribble_erase">Удаление зачёркиванием</string>
+    <string name="writing_scribble_erase_desc">Быстро заштрихуйте штрихи, чтобы удалить их.</string>
+    <string name="writing_angle_snapping">Привязка углов</string>
+    <string name="writing_angle_snapping_desc">Привязка поворота к 0°, 90°, 180°.</string>
+    <string name="writing_axis_snapping">Привязка к осям</string>
+    <string name="writing_axis_snapping_desc">Привязка перемещения элементов к горизонтали или вертикали.</string>
+    <string name="writing_shape_perfection">Идеализация фигур</string>
+    <string name="writing_shape_perfection_desc">Удерживайте стилус, чтобы превратить рисунок в фигуру.</string>
+    <string name="writing_toolbar_autocollapse">Автосворачивание панели</string>
+    <string name="writing_toolbar_autocollapse_desc">Сворачивать через %.1f c. бездействия.</string>
+
+    <string name="background_blank">Пустой</string>
+    <string name="background_dots">Точки</string>
+    <string name="background_lines">Линии (в клетку)</string>
+    <string name="background_grid">Сетка</string>
+    <string name="background_color">Цвет</string>
+    <string name="background_center_pattern">Центрировать узор</string>
+    <string name="background_spacing">Расстояние: %.1f мм</string>
+    <string name="background_radius">Радиус: %.1f мм</string>
+    <string name="background_thickness">Толщина: %.1f мм</string>
+    <string name="background_padding_top">Отступ сверху: %.1f мм</string>
+    <string name="background_padding_bottom">Отступ снизу: %.1f мм</string>
+    <string name="background_padding_left">Отступ слева: %.1f мм</string>
+    <string name="background_padding_right">Отступ справа: %.1f мм</string>
+
+    <string name="document_scroll">Прокрутка</string>
+    <string name="document_center_horizontal">Центрировать по горизонтали</string>
+    <string name="document_center_horizontal_desc">Ограничивает горизонтальную прокрутку в режиме фиксированных страниц</string>
+
+    <string name="settings_sidebar_title">Настройки</string>
+    <string name="rename_note">Переименовать заметку</string>
 </resources>

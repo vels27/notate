@@ -39,8 +39,6 @@ data class ProjectSyncConfig(
     val isEnabled: Boolean = true,
     @ProtoNumber(5)
     val lastSyncTimestamp: Long = 0,
-    @ProtoNumber(6)
-    val syncPdf: Boolean = true,
 )
 
 @Serializable

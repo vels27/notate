@@ -73,9 +73,9 @@ object PenToolConfigurator {
                     setStrokeStyle(currentTool.strokeType.touchHelperStyle)
                     setStrokeWidth(pixelWidth)
 
-                    // Disable hardware render if stroke is too large
-                    val enableHardware = !isLargeStrokeMode
-                    setRawDrawingRenderEnabled(enableHardware)
+                    // Always enable hardware render for real-time drawing feedback
+                    // The EPD hardware layer will show strokes immediately in A2 mode
+                    setRawDrawingRenderEnabled(true)
 
                     // Ensure eraser channel is off for pen
                     Device.currentDevice().setEraserRawDrawingEnabled(false, TouchHelper.STROKE_STYLE_DASH)

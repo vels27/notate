@@ -21,7 +21,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Scribble to Erase"
+                android:text="@string/writing_scribble_erase"
                 android:textSize="@dimen/text_size_body"
                 android:textStyle="bold"
                 android:textColor="#000000" />
@@ -29,7 +29,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Rapidly scribble over strokes to delete them."
+                android:text="@string/writing_scribble_erase_desc"
                 android:textSize="@dimen/text_size_small"
                 android:textColor="#444444"
                 android:layout_marginTop="2dp" />
@@ -67,7 +67,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Angle Snapping"
+                android:text="@string/writing_angle_snapping"
                 android:textSize="@dimen/text_size_body"
                 android:textStyle="bold"
                 android:textColor="#000000" />
@@ -75,7 +75,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Snap rotation to 0°, 90°, 180°."
+                android:text="@string/writing_angle_snapping_desc"
                 android:textSize="@dimen/text_size_small"
                 android:textColor="#444444"
                 android:layout_marginTop="2dp" />
@@ -106,7 +106,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Axis Snapping"
+                android:text="@string/writing_axis_snapping"
                 android:textSize="@dimen/text_size_body"
                 android:textStyle="bold"
                 android:textColor="#000000" />
@@ -114,7 +114,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Snap elements movement to horizontal or vertical axes."
+                android:text="@string/writing_axis_snapping_desc"
                 android:textSize="@dimen/text_size_small"
                 android:textColor="#444444"
                 android:layout_marginTop="2dp" />
@@ -150,7 +150,7 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Shape Perfection"
+                android:text="@string/writing_shape_perfection"
                 android:textSize="@dimen/text_size_body"
                 android:textStyle="bold"
                 android:textColor="#000000" />
@@ -159,7 +159,7 @@
                 android:id="@+id/tv_shape_delay_label"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:text="Hold stylus to convert drawing to shape."
+                android:text="@string/writing_shape_perfection_desc"
                 android:textSize="@dimen/text_size_small"
                 android:textColor="#444444"
                 android:layout_marginTop="2dp" />
@@ -195,7 +195,7 @@
         <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Toolbar Auto-Collapse"
+            android:text="@string/writing_toolbar_autocollapse"
             android:textSize="@dimen/text_size_body"
             android:textStyle="bold"
             android:textColor="#000000" />
@@ -204,7 +204,7 @@
             android:id="@+id/tv_toolbar_timeout_label"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:text="Collapse after 3.0s of inactivity."
+            android:text="@string/writing_toolbar_autocollapse_desc"
             android:textSize="@dimen/text_size_small"
             android:textColor="#444444"
             android:layout_marginTop="2dp" />
